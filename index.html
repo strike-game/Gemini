@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="description" content="A personal AI chat, powered by Groq.">
+    <title>Gemini</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="brand-row">
+          <a class="brand" href="./" aria-label="Gemini home">Gemini</a>
+          <div class="model-picker">
+            <button class="model-chip" id="model-chip" aria-label="Choose model" aria-haspopup="dialog" aria-expanded="false">
+              <span id="model-name">Choose model</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <div class="model-menu" id="model-menu" role="dialog" aria-label="Choose a Groq model" hidden>
+              <div class="model-menu-heading"><span>Choose a model</span><button class="refresh-models" id="refresh-models" type="button" aria-label="Refresh available models" title="Refresh models">↻</button></div>
+              <p class="model-menu-hint" id="model-menu-hint">Add your Groq API key in Settings to load available models.</p>
+              <div class="model-options" id="model-options" role="listbox" aria-label="Available Groq chat models"></div>
+            </div>
+          </div>
+        </div>
+        <button class="icon-button new-chat-top" id="new-chat-top" aria-label="New chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10"/><path d="m15.5 5.5 3 3M10 14l8.8-8.8a2.1 2.1 0 0 1 3 3L13 17l-4 1 1-4Z"/></svg>
+        </button>
+      </header>
+
+      <aside class="drawer" id="drawer" aria-hidden="true">
+        <div class="drawer-heading"><span>Gemini</span><button class="icon-button close-drawer" id="close-drawer" aria-label="Close menu">×</button></div>
+        <button class="new-chat-button" id="new-chat-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+        <p class="drawer-label">Recent</p>
+        <div id="chat-history" class="chat-history"></div>
+        <div class="drawer-bottom">
+          <button class="drawer-action" id="drawer-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg> Settings</button>
+          <p>Powered by Groq</p>
+        </div>
+      </aside>
+      <button class="scrim" id="scrim" aria-label="Close menu" tabindex="-1"></button>
+
+      <main class="main-content">
+        <section class="welcome" id="welcome">
+          <div class="welcome-center">
+            <div class="gemini-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 2.5C27.5 15.3 32.7 20.5 45.5 24 32.7 27.5 27.5 32.7 24 45.5 20.5 32.7 15.3 27.5 2.5 24 15.3 20.5 20.5 15.3 24 2.5Z"/></svg></div>
+            <h1>What should we<br class="mobile-break"> focus on?</h1>
+          </div>
+        </section>
+
+        <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversation"></section>
+
+        <form class="composer-wrap" id="composer-form">
+          <div class="composer">
+            <button type="button" class="composer-icon attach-button" id="attach-button" aria-label="Attach files" title="Attachments aren't available yet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <textarea id="prompt-input" rows="1" placeholder="Ask Gemini" aria-label="Message Gemini"></textarea>
+            <button type="button" class="composer-icon mic-button" id="mic-button" aria-label="Voice input" title="Voice input isn't available yet">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
+            </button>
+            <button type="submit" class="send-button" id="send-button" aria-label="Send message" disabled>
+              <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-5 14-2.5-5.5L5 12Z"/><path d="m11.5 13.5 3.5-4"/></svg>
+              <span class="loading-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="disclaimer">Gemini may display inaccurate info, so double-check its responses.</p>
+        </form>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog">
+      <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Close settings">×</button></form>
+      <div class="dialog-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2.5C27.5 15.3 32.7 20.5 45.5 24 32.7 27.5 27.5 32.7 24 45.5 20.5 32.7 15.3 27.5 2.5 24 15.3 20.5 20.5 15.3 24 2.5Z"/></svg></div>
+      <h2>Connect to Groq</h2>
+      <p class="dialog-description">Add your Groq API key to load available models and start chatting.</p>
+      <label for="api-key-input">Groq API key</label>
+      <div class="key-field"><input id="api-key-input" type="password" autocomplete="off" placeholder="gsk_…" spellcheck="false"><button id="toggle-key" type="button" aria-label="Show API key">Show</button></div>
+      <p class="key-note">Your key stays in this tab's session. With the included local server it is forwarded to Groq without being logged or stored; on a static host it goes directly to Groq.</p>
+      <p class="settings-error" id="settings-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="text-button" id="clear-key">Clear key</button>
+        <button type="button" class="primary-button" id="save-key">Save key</button>
+      </div>
+      <a class="get-key-link" href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a Groq API key ↗</a>
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
